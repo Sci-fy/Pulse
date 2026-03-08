@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>pulse · data analysis dashboard</title>
+  <!-- Tailwind via CDN + Inter font class -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Font Awesome 6 (free) + ApexCharts for real‑looking graphs -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <!-- ApexCharts CDN (lightweight, modern charts) -->
+  <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+  <style>
+    /* smooth dashboard feel */
+    body { background: #f4f7fb; font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    .dashboard-card {
+      background: rgba(255,255,255,0.8);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255,255,255,0.5);
+      border-radius: 28px;
+      box-shadow: 0 20px 35px -10px rgba(0,20,40,0.15), 0 1px 3px rgba(0,0,0,0.02);
+      transition: all 0.2s ease;
+    }
+    .dashboard-card:hover {
+      box-shadow: 0 25px 40px -12px rgba(0,40,80,0.25);
+    }
+    .glass-stat {
+      background: rgba(255,255,255,0.7);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(255,255,255,0.8);
+      border-radius: 24px;
+    }
+    /* subtle chart containers */
+    .chart-container {
+      min-height: 260px;
+      width: 100%;
+    }
+    /* custom scroll for tables */
+    .scroll-table::-webkit-scrollbar { height: 6px; width: 6px; }
+    .scroll-table::-webkit-scrollbar-track { background: #eef2f6; border-radius: 20px; }
+    .scroll-table::-webkit-scrollbar-thumb { background: #b3c2d1; border-radius: 20px; }
+  </style>
+</head>
+<body class="antialiased text-slate-700">
+
+  <!-- full‑screen dashboard container with soft padding -->
+  <div class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-8">
+
+    <!-- ========== HEADER ========== -->
+    <div class="flex flex-wrap items-center justify-between gap-4 mb-8">
+      <div class="flex items-center gap-3">
+        <div class="w-12 h-12 bg-gradient-to-tr from-indigo-700 to-sky-600 rounded-2xl shadow-lg flex items-center justify-center text-white">
+          <i class="fa-solid fa-chart-pie text-xl"></i>
+        </div>
+        <div>
+          <h1 class="text-2xl font-semibold tracking-tight text-slate-800">pulse<span class="text-indigo-500 font-light">/analytics</span></h1>
+          <p class="text-xs text-slate-500 flex items-center gap-1"><i class="fa-regular fa-calendar"></i> last updated 15 min ago · live</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-4">
+        <!-- date picker simulation -->
+        <div class="glass-stat px-5 py-2.5 text-sm flex items-center gap-3 shadow-sm">
+          <i class="fa-regular fa-calendar-check text-indigo-500"></i>
+          <span class="font-medium">Apr 1 – Apr 14, 2025</span>
+          <i class="fa-solid fa-chevron-down text-slate-400 text-xs"></i>
+        </div>
+        <div class="glass-stat w-10 h-10 flex items-center justify-center rounded-2xl shadow-sm">
+          <i class="fa-regular fa-bell text-slate-500"></i>
+        </div>
+        <div class="glass-stat flex items-center gap-2 pl-3 pr-2 py-1.5 rounded-2xl shadow-sm">
+          <i class="fa-regular fa-circle-user text-indigo-400 text-2xl"></i>
+          <span class="text-sm font-medium pr-1">alex.c</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== KPI CARDS (6 top metrics) ========== -->
+    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 mb-8">
+      <!-- card 1 -->
+      <div class="dashboard-card p-5 flex flex-col items-start">
+        <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">revenue</span>
+        <div class="flex items-baseline gap-1 mt-1">
+          <span class="text-2xl font-bold text-slate-800">$1.28M</span>
+          <span class="text-xs text-emerald-600 font-medium bg-emerald-50 px-2 py-0.5 rounded-full">+12.3%</span>
+        </div>
+        <span class="text-xs text-slate-400 mt-1">vs last period</span>
+        <div class="w-full mt-3 h-1 bg-slate-100 rounded-full overflow-hidden"><div class="w-3/4 h-full bg-indigo-400 rounded-full"></div></div>
+      </div>
+      <!-- card 2 -->
+      <div class="dashboard-card p-5 flex flex-col items-start">
+        <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">orders</span>
+        <div class="flex items-baseline gap-1 mt-1">
+          <span class="text-2xl font-bold text-slate-800">8,432</span>
+          <span class="text-xs text-emerald-600 font-medium bg-emerald-50 px-2 py-0.5 rounded-full">+5.1%</span>
+        </div>
+        <span class="text-xs text-slate-400 mt-1">vs last period</span>
+        <div class="w-full mt-3 h-1 bg-slate-100 rounded-full overflow-hidden"><div class="w-2/3 h-full bg-indigo-300 rounded-full"></div></div>
+      </div>
+      <!-- card 3 -->
+      <div class="dashboard-card p-5 flex flex-col items-start">
+        <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">AOV</span>
+        <div class="flex items-baseline gap-1 mt-1">
+          <span class="text-2xl font-bold text-slate-800">$152.40</span>
+          <span class="text-xs text-amber-600 font-medium bg-amber-50 px-2 py-0.5 rounded-full">+0.8%</span>
+        </div>
+        <span class="text-xs text-slate-400 mt-1">avg. order value</span>
+        <div class="w-full mt-3 h-1 bg-slate-100 rounded-full overflow-hidden"><div class="w-full h-full bg-indigo-200 rounded-full"></div></div>
+      </div>
+      <!-- card 4 -->
+      <div class="dashboard-card p-5 flex flex-col items-start">
+        <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">conversion</span>
+        <div class="flex items-baseline gap-1 mt-1">
+          <span class="text-2xl font-bold text-slate-800">3.68%</span>
+          <span class="text-xs text-emerald-600 font-medium bg-emerald-50 px-2 py-0.5 rounded-full">+0.4pp</span>
+        </div>
+        <span class="text-xs text-slate-400 mt-1">vs 3.24%</span>
+        <div class="w-full mt-3 h-1 bg-slate-100 rounded-full overflow-hidden"><div class="w-2/3 h-full bg-indigo-400 rounded-full"></div></div>
+      </div>
+      <!-- card 5 -->
+      <div class="dashboard-card p-5 flex flex-col items-start">
+        <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">traffic</span>
+        <div class="flex items-baseline gap-1 mt-1">
+          <span class="text-2xl font-bold text-slate-800">94.2k</span>
+          <span class="text-xs text-rose-600 font-medium bg-rose-50 px-2 py-0.5 rounded-full">-2.1%</span>
+        </div>
+        <span class="text-xs text-slate-400 mt-1">unique visitors</span>
+        <div class="w-full mt-3 h-1 bg-slate-100 rounded-full overflow-hidden"><div class="w-2/3 h-full bg-rose-300 rounded-full"></div></div>
+      </div>
+      <!-- card 6 -->
+      <div class="dashboard-card p-5 flex flex-col items-start">
+        <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">cohort LTV</span>
+        <div class="flex items-baseline gap-1 mt-1">
+          <span class="text-2xl font-bold text-slate-800">$843</span>
+          <span class="text-xs text-indigo-600 font-medium bg-indigo-50 px-2 py-0.5 rounded-full">+18%</span>
+        </div>
+        <span class="text-xs text-slate-400 mt-1">6‑month</span>
+        <div class="w-full mt-3 h-1 bg-slate-100 rounded-full overflow-hidden"><div class="w-3/4 h-full bg-indigo-500 rounded-full"></div></div>
+      </div>
+    </div>
+
+    <!-- ========== MAIN DASHBOARD GRID ========== -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+      <!-- left column: 2/3 width (main charts) + right column: 1/3 (stats & list) -->
+      
+      <!-- MAIN CHART AREA (SPANS 2 COLUMNS) -->
+      <div class="lg:col-span-2 space-y-6">
+        <!-- big area chart (revenue over time) with ApexCharts -->
+        <div class="dashboard-card p-6">
+          <div class="flex justify-between items-center mb-3">
+            <h3 class="font-semibold text-slate-700 flex items-center gap-2"><i class="fa-solid fa-chart-line text-indigo-500"></i> revenue trend (daily)</h3>
+            <div class="flex gap-2 text-xs">
+              <span class="bg-white/70 px-3 py-1.5 rounded-full shadow-sm font-medium">7d</span>
+              <span class="bg-indigo-50 text-indigo-700 px-3 py-1.5 rounded-full shadow-sm font-medium">14d</span>
+              <span class="bg-white/70 px-3 py-1.5 rounded-full shadow-sm font-medium">30d</span>
+            </div>
+          </div>
+          <div id="revenueChart" class="chart-container"></div>
+        </div>
+
+        <!-- two smaller charts side by side: conversion & traffic source -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="dashboard-card p-6">
+            <h3 class="font-semibold text-slate-700 mb-3 flex items-center gap-2"><i class="fa-regular fa-calendar-check text-indigo-500"></i> conversion rate %</h3>
+            <div id="conversionChart" class="chart-container" style="min-height:200px"></div>
+          </div>
+          <div class="dashboard-card p-6">
+            <h3 class="font-semibold text-slate-700 mb-3 flex items-center gap-2"><i class="fa-regular fa-compass text-indigo-500"></i> traffic sources</h3>
+            <div id="sourceChart" class="chart-container" style="min-height:200px"></div>
+          </div>
+        </div>
+
+        <!-- data table: recent orders (like transactional analysis) -->
+        <div class="dashboard-card p-6">
+          <div class="flex justify-between items-center mb-4">
+            <h3 class="font-semibold text-slate-700 flex items-center gap-2"><i class="fa-regular fa-rectangle-list text-indigo-500"></i> recent transactions</h3>
+            <a href="#" class="text-indigo-600 text-sm hover:underline">view all <i class="fa-solid fa-arrow-right"></i></a>
+          </div>
+          <div class="overflow-x-auto scroll-table">
+            <table class="min-w-full text-sm">
+              <thead class="text-slate-400 text-xs font-medium uppercase tracking-wider">
+                <tr class="border-b border-slate-100">
+                  <th class="text-left pb-3 font-medium">order ID</th><th class="text-left pb-3 font-medium">customer</th><th class="text-left pb-3 font-medium">date</th><th class="text-left pb-3 font-medium">value</th><th class="text-left pb-3 font-medium">status</th>
+                </tr>
+              </thead>
+              <tbody class="text-slate-600">
+                <tr class="border-b border-slate-50"><td class="py-3">#CH-8421</td><td>Michael Chen</td><td>14 Apr, 14:32</td><td>$249.90</td><td><span class="bg-emerald-100 text-emerald-700 px-2 py-1 rounded-full text-xs font-medium">completed</span></td></tr>
+                <tr class="border-b border-slate-50"><td class="py-3">#CH-8419</td><td>Elena V.</td><td>14 Apr, 11:05</td><td>$89.00</td><td><span class="bg-emerald-100 text-emerald-700 px-2 py-1 rounded-full text-xs font-medium">completed</span></td></tr>
+                <tr class="border-b border-slate-50"><td class="py-3">#CH-8416</td><td>Oliver Grant</td><td>13 Apr, 18:20</td><td>$567.40</td><td><span class="bg-amber-100 text-amber-700 px-2 py-1 rounded-full text-xs font-medium">processing</span></td></tr>
+                <tr class="border-b border-slate-50"><td class="py-3">#CH-8412</td><td>Sophia M.</td><td>13 Apr, 09:46</td><td>$123.50</td><td><span class="bg-emerald-100 text-emerald-700 px-2 py-1 rounded-full text-xs font-medium">completed</span></td></tr>
+                <tr><td class="py-3">#CH-8409</td><td>James Lee</td><td>12 Apr, 22:13</td><td>$79.98</td><td><span class="bg-slate-100 text-slate-600 px-2 py-1 rounded-full text-xs font-medium">refunded</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div> <!-- end left big column -->
+
+      <!-- RIGHT SIDEBAR (1/3) : KPI insights + cohort + retention -->
+      <div class="space-y-6">
+        <!-- customer satisfaction / nps style card -->
+        <div class="dashboard-card p-6">
+          <h3 class="font-semibold text-slate-700 mb-3 flex items-center gap-2"><i class="fa-regular fa-face-smile text-indigo-500"></i> customer satisfaction</h3>
+          <div class="flex items-center justify-between">
+            <span class="text-4xl font-light text-slate-700">92<span class="text-lg text-slate-400">%</span></span>
+            <span class="bg-emerald-100 text-emerald-700 px-3 py-1.5 rounded-full text-xs">+5 pts</span>
+          </div>
+          <div class="w-full h-2 bg-slate-100 rounded-full mt-3"><div class="w-[92%] h-full bg-emerald-400 rounded-full"></div></div>
+          <p class="text-xs text-slate-400 mt-3"><i class="fa-regular fa-message"></i> based on 1.2k responses</p>
+        </div>
+
+        <!-- cohort retention (mini table) -->
+        <div class="dashboard-card p-6">
+          <h3 class="font-semibold text-slate-700 mb-3 flex items-center gap-2"><i class="fa-regular fa-calendar-circle-plus text-indigo-500"></i> cohort retention</h3>
+          <div class="grid grid-cols-5 gap-1 text-center text-xs font-mono mb-2 text-slate-400">
+            <div></div><div>w1</div><div>w2</div><div>w3</div><div>w4</div>
+          </div>
+          <div class="space-y-2">
+            <div class="grid grid-cols-5 gap-1 text-xs items-center"><span class="text-slate-500 text-left">mar 10</span><span class="bg-indigo-100 rounded p-1 text-center">78%</span><span class="bg-indigo-200 rounded p-1 text-center">64%</span><span class="bg-indigo-200 rounded p-1 text-center">58%</span><span class="bg-indigo-300 rounded p-1 text-center">51%</span></div>
+            <div class="grid grid-cols-5 gap-1 text-xs items-center"><span class="text-slate-500 text-left">mar 17</span><span class="bg-indigo-100 rounded p-1 text-center">81%</span><span class="bg-indigo-200 rounded p-1 text-center">68%</span><span class="bg-indigo-200 rounded p-1 text-center">60%</span><span class="bg-slate-100 rounded p-1 text-center">-</span></div>
+            <div class="grid grid-cols-5 gap-1 text-xs items-center"><span class="text-slate-500 text-left">mar 24</span><span class="bg-indigo-100 rounded p-1 text-center">79%</span><span class="bg-indigo-200 rounded p-1 text-center">63%</span><span class="bg-slate-100 rounded p-1 text-center">-</span><span class="bg-slate-100 rounded p-1 text-center">-</span></div>
+          </div>
+          <p class="text-xs text-slate-400 mt-4 flex items-center gap-1"><i class="fa-regular fa-chart-line"></i> 4‑week rolling</p>
+        </div>
+
+        <!-- top categories / products (horizontal bars) -->
+        <div class="dashboard-card p-6">
+          <h3 class="font-semibold text-slate-700 mb-4 flex items-center gap-2"><i class="fa-regular fa-cube text-indigo-500"></i> top categories</h3>
+          <div class="space-y-3">
+            <div><div class="flex justify-between text-sm"><span>electronics</span><span class="font-medium">$342k</span></div><div class="w-full h-1.5 bg-slate-100 rounded-full mt-1"><div class="w-10/12 h-full bg-indigo-400 rounded-full"></div></div></div>
+            <div><div class="flex justify-between text-sm"><span>clothing</span><span class="font-medium">$289k</span></div><div class="w-full h-1.5 bg-slate-100 rounded-full mt-1"><div class="w-8/12 h-full bg-indigo-400 rounded-full"></div></div></div>
+            <div><div class="flex justify-between text-sm"><span>home & living</span><span class="font-medium">$154k</span></div><div class="w-full h-1.5 bg-slate-100 rounded-full mt-1"><div class="w-5/12 h-full bg-indigo-300 rounded-full"></div></div></div>
+            <div><div class="flex justify-between text-sm"><span>beauty</span><span class="font-medium">$98k</span></div><div class="w-full h-1.5 bg-slate-100 rounded-full mt-1"><div class="w-3/12 h-full bg-indigo-200 rounded-full"></div></div></div>
+          </div>
+        </div>
+
+        <!-- realtime user activity (simple list) -->
+        <div class="dashboard-card p-6">
+          <h3 class="font-semibold text-slate-700 mb-3 flex items-center gap-2"><i class="fa-regular fa-eye text-indigo-500"></i> live visitors <span class="text-emerald-600 text-xs bg-emerald-50 px-2 py-1 rounded-full ml-2">243 active</span></h3>
+          <ul class="text-sm space-y-2">
+            <li class="flex justify-between"><span><i class="fa-regular fa-circle text-[8px] text-emerald-500 align-middle mr-2"></i> /products/audio</span><span class="text-slate-400">12</span></li>
+            <li class="flex justify-between"><span><i class="fa-regular fa-circle text-[8px] text-emerald-500 align-middle mr-2"></i> /checkout/cart</span><span class="text-slate-400">8</span></li>
+            <li class="flex justify-between"><span><i class="fa-regular fa-circle text-[8px] text-amber-500 align-middle mr-2"></i> /account/login</span><span class="text-slate-400">4</span></li>
+            <li class="flex justify-between"><span><i class="fa-regular fa-circle text-[8px] text-emerald-500 align-middle mr-2"></i> /new-arrivals</span><span class="text-slate-400">19</span></li>
+          </ul>
+        </div>
+      </div> <!-- end right column -->
+    </div> <!-- end main grid -->
+
+    <!-- ========== BOTTOM CHARTS (forecast & geo) ========== -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+      <div class="dashboard-card p-6">
+        <h3 class="font-semibold text-slate-700 mb-3 flex items-center gap-2"><i class="fa-regular fa-chart-scatter text-indigo-500"></i> sales forecast (next 30 days)</h3>
+        <div id="forecastChart" class="chart-container" style="min-height:180px"></div>
+      </div>
+      <div class="dashboard-card p-6">
+        <h3 class="font-semibold text-slate-700 mb-3 flex items-center gap-2"><i class="fa-regular fa-map text-indigo-500"></i> geo distribution (sessions)</h3>
+        <!-- simulated map-like bars by region -->
+        <div class="space-y-3 text-sm mt-4">
+          <div><div class="flex justify-between"><span>🇬🇧 United Kingdom</span><span>38%</span></div><div class="w-full h-2 bg-slate-100 rounded-full"><div class="w-[38%] h-full bg-indigo-400 rounded-full"></div></div></div>
+          <div><div class="flex justify-between"><span>🇺🇸 United States</span><span>24%</span></div><div class="w-full h-2 bg-slate-100 rounded-full"><div class="w-[24%] h-full bg-indigo-300 rounded-full"></div></div></div>
+          <div><div class="flex justify-between"><span>🇩🇪 Germany</span><span>14%</span></div><div class="w-full h-2 bg-slate-100 rounded-full"><div class="w-[14%] h-full bg-indigo-300 rounded-full"></div></div></div>
+          <div><div class="flex justify-between"><span>🇫🇷 France</span><span>10%</span></div><div class="w-full h-2 bg-slate-100 rounded-full"><div class="w-[10%] h-full bg-indigo-200 rounded-full"></div></div></div>
+          <div><div class="flex justify-between"><span>🇨🇦 Canada</span><span>7%</span></div><div class="w-full h-2 bg-slate-100 rounded-full"><div class="w-[7%] h-full bg-indigo-200 rounded-full"></div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== FOOTER / PORTFOLIO NOTE ========== -->
+    <div class="text-center text-slate-400 text-xs border-t border-slate-200/60 pt-6 mt-6 flex justify-between items-center">
+      <span><i class="fa-regular fa-chart-mixed"></i> pulse · data analysis dashboard — concept for portfolio</span>
+      <span class="flex gap-4"><i class="fa-regular fa-circle-check text-indigo-400"></i> live demo: all charts simulated with ApexCharts</span>
+    </div>
+  </div>
+
+  <!-- APEXCHARTS INIT SCRIPT (static data for beautiful fake charts) -->
+  <script>
+    window.addEventListener('load', function() {
+      // revenue area chart (main)
+      var revenueOptions = {
+        series: [{ name: 'revenue', data: [28500, 31200, 29800, 34500, 36200, 37800, 40100, 38900, 42200, 45100, 47800, 49200, 51300, 53800] }],
+        chart: { type: 'area', height: 240, toolbar: { show: false }, zoom: { enabled: false }, fontFamily: 'Inter, sans-serif', background: 'transparent', sparkline: { enabled: false } },
+        dataLabels: { enabled: false },
+        stroke: { curve: 'smooth', width: 3, colors: ['#4f46e5'] },
+        fill: { type: 'gradient', gradient: { shadeIntensity: 1, opacityFrom: 0.3, opacityTo: 0.1, stops: [0, 90, 100] } },
+        grid: { borderColor: '#e2e8f0', strokeDashArray: 3, xaxis: { lines: { show: true } } },
+        xaxis: { categories: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14'], labels: { show: true, style: { colors: '#94a3b8', fontSize: '11px' } } },
+        yaxis: { labels: { formatter: (v) => '$' + (v/1000).toFixed(0) + 'k', style: { colors: '#94a3b8' } } },
+        tooltip: { y: { formatter: (v) => '$' + v.toFixed(0) } }
+      };
+      var revenueChart = new ApexCharts(document.querySelector("#revenueChart"), revenueOptions);
+      revenueChart.render();
+
+      // conversion mini line chart (last 14 days)
+      var convOptions = {
+        series: [{ name: 'conversion %', data: [3.2, 3.4, 3.3, 3.7, 3.9, 4.0, 3.8, 3.9, 4.1, 4.3, 4.2, 4.4, 4.5, 4.3] }],
+        chart: { type: 'line', height: 200, toolbar: { show: false }, sparkline: { enabled: true }, background: 'transparent' },
+        stroke: { curve: 'stepline', width: 3, colors: ['#06b6d4'] },
+        fill: { opacity: 1 },
+        grid: { show: false },
+        tooltip: { y: { formatter: (v) => v + '%' } }
+      };
+      new ApexCharts(document.querySelector("#conversionChart"), convOptions).render();
+
+      // traffic source donut
+      var sourceOptions = {
+        series: [48, 28, 16, 8],
+        chart: { type: 'donut', height: 200, toolbar: { show: false }, background: 'transparent' },
+        labels: ['organic search', 'direct', 'social', 'email'],
+        colors: ['#4f46e5', '#818cf8', '#a5b4fc', '#c7d2fe'],
+        dataLabels: { enabled: false },
+        legend: { show: false },
+        plotOptions: { pie: { donut: { size: '65%', labels: { show: true, total: { show: true, label: 'sessions', fontSize: '12px', color: '#475569' } } } } },
+        stroke: { show: false },
+        tooltip: { y: { formatter: (v) => v + '%' } }
+      };
+      new ApexCharts(document.querySelector("#sourceChart"), sourceOptions).render();
+
+      // forecast (bar chart)
+      var forecastOptions = {
+        series: [{ name: 'predicted revenue', data: [52, 55, 58, 62, 68, 72, 75, 78, 82, 85, 88, 91, 95, 98, 102, 106, 110, 115, 120, 125, 130, 135, 140, 142, 145, 149, 152, 156, 160, 165] }],
+        chart: { type: 'bar', height: 180, toolbar: { show: false }, sparkline: { enabled: true }, background: 'transparent' },
+        plotOptions: { bar: { borderRadius: 6, columnWidth: '60%', colors: { ranges: [{ from: 0, to: 200, color: '#818cf8' }] } } },
+        grid: { show: false },
+        tooltip: { y: { formatter: (v) => '$' + v + 'k' } }
+      };
+      new ApexCharts(document.querySelector("#forecastChart"), forecastOptions).render();
+    });
+  </script>
+</body>
+</html>
